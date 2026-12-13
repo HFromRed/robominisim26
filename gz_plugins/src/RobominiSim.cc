@@ -33,6 +33,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <iomanip>
 #include <limits>
 #include <memory>
@@ -486,22 +487,29 @@ class RobominiSim::Impl
       const Team team = static_cast<Team>(t);
       const std::string teamName = TeamName(team);
 
-      this->node->Subscribe<gz::msgs::StringMsg>(
+      // gz-transport15 (Jetty): Node::Subscribe is a pure variadic forwarder
+      // to SubscribeImpl, and the lambda overload takes std::function (not a
+      // raw lambda). Do not pass an explicit <MessageT> template argument.
+      this->node->Subscribe(
           this->TopicPath("/rune/" + teamName + "/mode"),
-          [this, team](const gz::msgs::StringMsg &_msg)
-          { this->OnRuneMode(team, _msg); });
-      this->node->Subscribe<gz::msgs::StringMsg>(
+          std::function<void(const gz::msgs::StringMsg &)>(
+              [this, team](const gz::msgs::StringMsg &_msg)
+              { this->OnRuneMode(team, _msg); }));
+      this->node->Subscribe(
           this->TopicPath("/rune/" + teamName + "/lights"),
-          [this, team](const gz::msgs::StringMsg &_msg)
-          { this->OnRuneLights(team, _msg); });
-      this->node->Subscribe<gz::msgs::StringMsg>(
+          std::function<void(const gz::msgs::StringMsg &)>(
+              [this, team](const gz::msgs::StringMsg &_msg)
+              { this->OnRuneLights(team, _msg); }));
+      this->node->Subscribe(
           this->TopicPath("/launcher/" + teamName + "/gimbal"),
-          [this, team](const gz::msgs::StringMsg &_msg)
-          { this->OnGimbal(team, _msg); });
-      this->node->Subscribe<gz::msgs::StringMsg>(
+          std::function<void(const gz::msgs::StringMsg &)>(
+              [this, team](const gz::msgs::StringMsg &_msg)
+              { this->OnGimbal(team, _msg); }));
+      this->node->Subscribe(
           this->TopicPath("/launcher/" + teamName + "/fire"),
-          [this, team](const gz::msgs::StringMsg &_msg)
-          { this->OnFire(team, _msg); });
+          std::function<void(const gz::msgs::StringMsg &)>(
+              [this, team](const gz::msgs::StringMsg &_msg)
+              { this->OnFire(team, _msg); }));
 
       this->runeStatePub[t] = this->node->Advertise<gz::msgs::StringMsg>(
           this->TopicPath("/rune/" + teamName + "/state"));

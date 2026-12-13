@@ -1,6 +1,6 @@
-# robomini_sim（ROBOMINI 自瞄仿真平台）
+# Grain_shooting（ROBOMINI 自瞄仿真平台 · Ubuntu 26.04 迁移版）
 
-Gazebo Harmonic + ROS 2 Jazzy
+Ubuntu 26.04 LTS + ROS 2 Lyrical Luth + Gazebo Jetty
 
 面向 ROBOMINI 机甲杯参赛队算法组的**自瞄测试平台**：在 Gazebo 中还原比赛场地与能量机关，
 按规则实现灯效、命中判定与四阶段切换；提供 2 轴云台 + 乒乓球发射架。
@@ -10,11 +10,22 @@ Gazebo Harmonic + ROS 2 Jazzy
 
 | 依赖 | 版本 |
 |---|---|
-| Ubuntu | 24.04 |
-| ROS 2 | Jazzy |
-| Gazebo | Harmonic（gz-sim 8） |
+| Ubuntu | 26.04 LTS（Resolute） |
+| ROS 2 | Lyrical Luth |
+| Gazebo | Jetty（gz-sim 10） |
 | 编译 | cmake ≥ 3.16、C++17、g++ |
-| 其他 | python3 |
+| 其他 | python3（系统 Python 3.14） |
+
+## 环境准备
+
+```bash
+# 安装 ROS 2 Lyrical + Gazebo Jetty 官方二进制组合
+sudo apt update
+sudo apt install -y ros-lyrical-ros-gz
+source /opt/ros/lyrical/setup.bash
+```
+
+也可以运行 `scripts/setup_ubuntu26.sh` 完成同样的依赖安装。详细迁移说明见 `docs/TECHNICAL_MIGRATION.md`。
 
 ## 构建
 
@@ -29,7 +40,7 @@ scripts/build.sh --packages-up-to robomini_sim
 ## 启动
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 source ros2_ws/install/setup.bash
 ros2 launch robomini_sim sim.launch.py                 # 无头（推荐服务器/远程）
 ros2 launch robomini_sim sim.launch.py gui:=true       # 打开 Gazebo GUI（需要 DISPLAY）
@@ -108,11 +119,19 @@ robomini_sim/
 ├── assets/models/             # 场地、能量机关、发射架、乒乓球（运行时资源）
 ├── gz_plugins/                # Gazebo C++ 系统插件（机关/灯效/命中/云台/发射）
 ├── ros2_ws/src/               # ROS 2 接口与节点（robomini_interfaces / robomini_sim）
-├── scripts/                   # build.sh
+├── docs/                      # TECHNICAL_MIGRATION.md 迁移技术文档
+├── scripts/                   # build.sh、setup_ubuntu26.sh
 ├── demo/                      # 场地截图
 └── README.md
 ```
 
+
+## 26.04 迁移说明
+
+- 构建脚本默认加载 `/opt/ros/lyrical/setup.bash`。
+- Gazebo 系统插件的 CMake 依赖改为 Jetty 的无版本号包名（如 `gz-sim` / `gz-sim::gz-sim`）。
+- ROS 侧节点、消息接口、bridge YAML、SDF 世界与模型资产保持不变，需重新编译并做回归验证。
+- 相机分辨率/帧率、物理步长和桥接方式保持原设定；性能优化建议见 `docs/TECHNICAL_MIGRATION.md`。
 
 ## License
 

@@ -9,6 +9,8 @@
     ros2 launch robomini_sim sim.launch.py gui:=true
     # 切红方、自动推进、人工分值
     ros2 launch robomini_sim sim.launch.py side:=red control_mode:=manual
+    # 一键自动打靶演示（自动瞄准 + 开火 + 裁判三阶段推进）
+    ros2 launch robomini_sim sim.launch.py auto_aim:=true
 
 注意：world 内的 model:// 资源通过 GZ_SIM_RESOURCE_PATH 找到；本 launch 会自动把
 ``<sim_root>/assets/models`` 等加进环境变量。插件 .so 目录会自动搜索
@@ -152,6 +154,10 @@ def _launch_setup(context, *args, **kwargs):  # noqa: ARG001 - launch 回调签�
     partition = LaunchConfiguration("partition").perform(context).strip() or "robomini"
     fire_speed = float(LaunchConfiguration("fire_speed").perform(context))
     ammo_quota = int(LaunchConfiguration("ammo_quota").perform(context))
+    auto_aim_enable = _as_bool(context, "auto_aim")
+    aim_source = LaunchConfiguration("aim_source").perform(context).strip()
+    enable_vision = _as_bool(context, "aim_vision")
+    visualize = _as_bool(context, "aim_visualize")
 
     if side not in VALID_SIDES:
         raise RuntimeError(f"side 必须是 {VALID_SIDES}，收到 {side!r}")
@@ -282,6 +288,25 @@ def _launch_setup(context, *args, **kwargs):  # noqa: ARG001 - launch 回调签�
             }],
         ),
     ]
+
+    if auto_aim_enable:
+        actions += [
+            LogInfo(msg=f"[robomini_sim] auto_aim 已启用 (aim_source={aim_source}, vision={enable_vision})"),
+            Node(
+                package="robomini_sim",
+                executable="auto_aim",
+                name="auto_aim",
+                output="screen",
+                parameters=[{
+                    "use_sim_time": True,
+                    "side": side,
+                    "aim_source": aim_source,
+                    "fire_speed": fire_speed,
+                    "enable_vision": enable_vision,
+                    "visualize": visualize,
+                }],
+            ),
+        ]
     return actions
 
 
@@ -307,5 +332,10 @@ def generate_launch_description():
         DeclareLaunchArgument("plugin_path", default_value="",
                               description="指定 gz 插件 .so 目录（默认自动搜索 gz_plugins/install/lib；调试补丁插件用）"),
         DeclareLaunchArgument("reset_world", default_value="true", description="/sim/reset 是否调用 gz world reset 服务"),
+        DeclareLaunchArgument("auto_aim", default_value="false", description="是否启动自动瞄准射击节点（一键打靶演示设 true）"),
+        DeclareLaunchArgument("aim_source", default_value="geometric",
+                              description="auto_aim 瞄准来源：geometric（几何角+弹道解算，稳）/ vision（像素反投影）"),
+        DeclareLaunchArgument("aim_vision", default_value="true", description="auto_aim 是否做视觉识别/可视化"),
+        DeclareLaunchArgument("aim_visualize", default_value="false", description="auto_aim 是否保存带识别框的调试图到 /tmp"),
     ]
     return LaunchDescription(declared_arguments + [OpaqueFunction(function=_launch_setup)])

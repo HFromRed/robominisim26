@@ -22,11 +22,11 @@ setup(
     description="ROS 2 bridge config, rune referee state machine, launcher wrapper and launch files "
                 "for the Robomini auto-aim simulation platform.",
     license="Apache-2.0",
-    tests_require=["pytest"],
     entry_points={
         "console_scripts": [
             "rune_referee = robomini_sim.rune_referee:main",
             "launcher_node = robomini_sim.launcher_node:main",
+            "auto_aim = robomini_sim.auto_aim:main",
         ],
     },
 )

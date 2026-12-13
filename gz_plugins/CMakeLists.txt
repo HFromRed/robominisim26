@@ -1,5 +1,6 @@
 # =============================================================================
-# robomini_sim plugin (Gazebo Harmonic / gz-sim 8) build file.
+# Grain_shooting plugin (Gazebo Jetty / gz-sim 10) build file.
+# Jetty 起 CMake 包名与 imported target 不再带主版本号。
 #
 # Build & install (no sudo, everything stays under gz_plugins/):
 #
@@ -26,11 +27,11 @@ if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
       CACHE PATH "Local install prefix (do not use /usr)" FORCE)
 endif()
 
-find_package(gz-sim8 REQUIRED)
-find_package(gz-transport13 REQUIRED)
-find_package(gz-msgs10 REQUIRED)
-find_package(gz-math7 REQUIRED)
-find_package(gz-common5 REQUIRED)
+find_package(gz-sim REQUIRED)
+find_package(gz-transport REQUIRED)
+find_package(gz-msgs REQUIRED)
+find_package(gz-math REQUIRED)
+find_package(gz-common REQUIRED)
 
 add_library(robomini_sim_system SHARED
   src/RobominiSim.cc
@@ -43,11 +44,11 @@ target_include_directories(robomini_sim_system PRIVATE
 )
 
 target_link_libraries(robomini_sim_system PUBLIC
-  gz-sim8::gz-sim8
-  gz-transport13::gz-transport13
-  gz-msgs10::gz-msgs10
-  gz-math7::gz-math7
-  gz-common5::gz-common5
+  gz-sim::gz-sim
+  gz-transport::gz-transport
+  gz-msgs::gz-msgs
+  gz-math::gz-math
+  gz-common::gz-common
 )
 
 target_compile_options(robomini_sim_system PRIVATE -Wall -Wextra)
