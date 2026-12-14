@@ -1,10 +1,8 @@
-# Grain_shooting（ROBOMINI 自瞄仿真平台 · Ubuntu 26.04 迁移版）
+# Grain_shooting ROBOMINI 自瞄仿真平台 · Ubuntu 26.04 迁移版
 
 Ubuntu 26.04 LTS + ROS 2 Lyrical Luth + Gazebo Jetty
 
-面向 ROBOMINI 机甲杯参赛队算法组的**自瞄测试平台**：在 Gazebo 中还原比赛场地与能量机关，
-按规则实现灯效、命中判定与四阶段切换；提供 2 轴云台 + 乒乓球发射架。
-![场地与能量机关](demo/field_overview.png)
+
 
 ## 环境依赖
 
@@ -133,6 +131,3 @@ robomini_sim/
 - ROS 侧节点、消息接口、bridge YAML、SDF 世界与模型资产保持不变，需重新编译并做回归验证。
 - 相机分辨率/帧率、物理步长和桥接方式保持原设定；性能优化建议见 `docs/TECHNICAL_MIGRATION.md`。
 
-## License
-
-MIT，见 [LICENSE](LICENSE)。规则手册与比赛资料版权归华南虎机器人实验室所有。
